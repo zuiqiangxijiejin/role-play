@@ -1,0 +1,110 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum Visibility {
+  PUBLIC
+}
+
+enum MessageRole {
+  USER
+  ASSISTANT
+}
+
+enum NarrativePerspective {
+  FIRST_PERSON
+  THIRD_PERSON
+}
+
+model User {
+  id            String            @id @default(cuid())
+  username      String            @unique
+  passwordHash  String
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+  storyCards    StoryCard[]
+  settings      UserCardSetting[]
+  conversations Conversation[]
+}
+
+model StoryCard {
+  id                  String            @id @default(cuid())
+  title               String
+  description         String
+  protagonistName     String
+  protagonistProfile  String
+  otherCharacters     String
+  worldview           String
+  extraPrompt         String
+  opening             String
+  defaultCharacterStatesJson String     @default("[]")
+  hexMapJson          String            @default("[]")
+  worldEventsJson     String            @default("[]")
+  visibility          Visibility        @default(PUBLIC)
+  authorId            String
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+  author              User              @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  settings            UserCardSetting[]
+  conversations       Conversation[]
+  portraits           CharacterPortrait[]
+}
+
+model CharacterPortrait {
+  id            String    @id @default(cuid())
+  cardId        String
+  characterName String
+  imageUrl      String
+  sortOrder     Int       @default(0)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  card          StoryCard @relation(fields: [cardId], references: [id], onDelete: Cascade)
+}
+
+model UserCardSetting {
+  id                        String    @id @default(cuid())
+  userId                    String
+  cardId                    String
+  customProtagonistProfile  String?
+  customOtherCharacters     String?
+  customWorldview           String?
+  customExtraPrompt         String?
+  customCharacterStatesJson String?
+  customHexMapJson          String?
+  selectedWorldEventsJson   String?
+  narrativePerspective      NarrativePerspective @default(FIRST_PERSON)
+  createdAt                 DateTime  @default(now())
+  updatedAt                 DateTime  @updatedAt
+  user                      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  card                      StoryCard @relation(fields: [cardId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, cardId])
+}
+
+model Conversation {
+  id         String    @id @default(cuid())
+  userId     String
+  cardId     String
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  card       StoryCard @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  messages   Message[]
+
+  @@unique([userId, cardId])
+}
+
+model Message {
+  id              String       @id @default(cuid())
+  conversationId  String
+  role            MessageRole
+  content         String
+  metaJson        String?
+  createdAt       DateTime     @default(now())
+  conversation    Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+}

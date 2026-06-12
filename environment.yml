@@ -1,0 +1,5 @@
+name: agent-roleplay-story-cards
+channels:
+  - conda-forge
+dependencies:
+  - nodejs=22
