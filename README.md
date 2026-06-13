@@ -58,7 +58,7 @@ conda activate agent-roleplay-story-cards
 
 `environment.yml` 里只安装 `nodejs`，通常会自带 `npm`。如果你本机里执行 `npm -v` 仍然不可用，再单独检查当前环境里的 Node 安装是否生效。
 
-如果你已经有自己的 Node.js 环境，也可以跳过这一步。
+如果你已经有自己的 Node.js 环境，可以跳过这一步。
 
 ## 安装依赖
 
